@@ -1,4 +1,4 @@
-from backend.src.models.deployment import Deployment
+from src.models.deployment import Deployment
 
 
 class DeploymentService:
