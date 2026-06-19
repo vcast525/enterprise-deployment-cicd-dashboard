@@ -16,24 +16,38 @@ import {
 } from "recharts";
 import "./App.css";
 
+const API_BASE_URL = "http://127.0.0.1:8000";
+
+const emptyForm = {
+  application_name: "",
+  environment: "Development",
+  release_owner: "",
+  deployment_status: "Not Started",
+  build_status: "Not Started",
+  uat_status: "Not Started",
+  deployment_risk: "Low",
+  open_defects: 0,
+  production_ready: false,
+  deployment_date: "",
+};
+
 function App() {
   const [deployments, setDeployments] = useState([]);
-
   const [searchTerm, setSearchTerm] = useState("");
   const [environmentFilter, setEnvironmentFilter] = useState("");
   const [riskFilter, setRiskFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [sortField, setSortField] = useState("");
 
-  const riskColors = ["#22c55e", "#eab308", "#f97316", "#ef4444"];
+  const [showForm, setShowForm] = useState(false);
+  const [editingDeploymentId, setEditingDeploymentId] = useState(null);
+  const [formData, setFormData] = useState(emptyForm);
 
-  const defectColors = [
-    "#ef4444",
-    "#f97316",
-    "#f59e0b",
-    "#eab308",
-    "#84cc16",
-  ];
+  const [notification, setNotification] = useState("");
+  const [lastRefresh, setLastRefresh] = useState("");
+
+  const riskColors = ["#22c55e", "#eab308", "#f97316", "#ef4444"];
+  const defectColors = ["#ef4444", "#f97316", "#f59e0b", "#eab308", "#84cc16"];
 
   const statusColors = {
     Deployed: "#22c55e",
@@ -45,11 +59,26 @@ function App() {
     Failed: "#ef4444",
   };
 
-  useEffect(() => {
-    fetch("http://127.0.0.1:8000/deployments")
+  const showNotification = (message) => {
+    setNotification(message);
+
+    setTimeout(() => {
+      setNotification("");
+    }, 3000);
+  };
+
+  const fetchDeployments = () => {
+    fetch(`${API_BASE_URL}/deployments`)
       .then((response) => response.json())
-      .then((data) => setDeployments(data))
+      .then((data) => {
+        setDeployments(data);
+        setLastRefresh(new Date().toLocaleString());
+      })
       .catch((error) => console.error("Error fetching deployments:", error));
+  };
+
+  useEffect(() => {
+    fetchDeployments();
   }, []);
 
   const filteredDeployments = deployments
@@ -67,16 +96,10 @@ function App() {
       const matchesStatus =
         statusFilter === "" || deployment.deployment_status === statusFilter;
 
-      return (
-        matchesSearch &&
-        matchesEnvironment &&
-        matchesRisk &&
-        matchesStatus
-      );
+      return matchesSearch && matchesEnvironment && matchesRisk && matchesStatus;
     })
     .sort((a, b) => {
       if (!sortField) return 0;
-
       return String(a[sortField]).localeCompare(String(b[sortField]));
     });
 
@@ -138,15 +161,108 @@ function App() {
       }
 
       months[month].deployments += 1;
-
       return months;
     }, {})
   );
 
+  const handleFormChange = (event) => {
+    const { name, value, type, checked } = event.target;
+
+    setFormData({
+      ...formData,
+      [name]: type === "checkbox" ? checked : value,
+    });
+  };
+
+  const handleCreateClick = () => {
+    setFormData(emptyForm);
+    setEditingDeploymentId(null);
+    setShowForm(true);
+  };
+
+  const handleEditClick = (deployment) => {
+    setFormData({
+      application_name: deployment.application_name,
+      environment: deployment.environment,
+      release_owner: deployment.release_owner,
+      deployment_status: deployment.deployment_status,
+      build_status: deployment.build_status,
+      uat_status: deployment.uat_status,
+      deployment_risk: deployment.deployment_risk,
+      open_defects: deployment.open_defects,
+      production_ready: deployment.production_ready,
+      deployment_date: deployment.deployment_date,
+    });
+
+    setEditingDeploymentId(deployment.deployment_id);
+    setShowForm(true);
+  };
+
+  const handleCancel = () => {
+    setShowForm(false);
+    setEditingDeploymentId(null);
+    setFormData(emptyForm);
+  };
+
+  const handleSaveDeployment = async (event) => {
+    event.preventDefault();
+
+    const payload = {
+      ...formData,
+      open_defects: Number(formData.open_defects),
+    };
+
+    const url = editingDeploymentId
+      ? `${API_BASE_URL}/deployments/${editingDeploymentId}`
+      : `${API_BASE_URL}/deployments`;
+
+    const method = editingDeploymentId ? "PUT" : "POST";
+
+    await fetch(url, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+
+    setShowForm(false);
+    setEditingDeploymentId(null);
+    setFormData(emptyForm);
+    fetchDeployments();
+    showNotification("Deployment saved successfully.");
+  };
+
+  const handleDeleteDeployment = async (deploymentId) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this deployment record?"
+    );
+
+    if (!confirmed) return;
+
+    await fetch(`${API_BASE_URL}/deployments/${deploymentId}`, {
+      method: "DELETE",
+    });
+
+    fetchDeployments();
+    showNotification("Deployment deleted successfully.");
+  };
+
   return (
     <div className="dashboard">
       <header className="dashboard-header">
+        {notification && (
+          <div className="notification-banner">
+            {notification}
+          </div>
+        )}
+
         <h1>Enterprise Deployment & CI/CD Dashboard</h1>
+
+        <p className="refresh-time">
+          Last Updated: {lastRefresh}
+        </p>
+
         <p>
           Deployment readiness, release risk, UAT status, and production
           monitoring dashboard.
@@ -190,10 +306,7 @@ function App() {
               <Tooltip />
               <Bar dataKey="defects" radius={[0, 8, 8, 0]} barSize={18}>
                 {defectsData.map((entry, index) => (
-                  <Cell
-                    key={`defect-cell-${index}`}
-                    fill={defectColors[index]}
-                  />
+                  <Cell key={`defect-cell-${index}`} fill={defectColors[index]} />
                 ))}
                 <LabelList dataKey="defects" position="right" />
               </Bar>
@@ -288,6 +401,159 @@ function App() {
         </div>
       </section>
 
+      <section className="action-bar">
+        <button className="primary-button" onClick={handleCreateClick}>
+          + New Deployment
+        </button>
+      </section>
+
+      {showForm && (
+        <section className="form-section">
+          <h2>
+            {editingDeploymentId ? "Edit Deployment" : "Create New Deployment"}
+          </h2>
+
+          <form className="deployment-form" onSubmit={handleSaveDeployment}>
+            <div className="form-field">
+              <label>Application Name</label>
+              <input
+                name="application_name"
+                placeholder="Enter application name"
+                value={formData.application_name}
+                onChange={handleFormChange}
+                required
+              />
+            </div>
+
+            <div className="form-field">
+              <label>Release Owner</label>
+              <input
+                name="release_owner"
+                placeholder="Enter release owner"
+                value={formData.release_owner}
+                onChange={handleFormChange}
+                required
+              />
+            </div>
+
+            <div className="form-field">
+              <label>Environment</label>
+              <select
+                name="environment"
+                value={formData.environment}
+                onChange={handleFormChange}
+              >
+                <option value="Development">Development</option>
+                <option value="QA">QA</option>
+                <option value="UAT">UAT</option>
+                <option value="Production">Production</option>
+              </select>
+            </div>
+
+            <div className="form-field">
+              <label>Deployment Status</label>
+              <select
+                name="deployment_status"
+                value={formData.deployment_status}
+                onChange={handleFormChange}
+              >
+                <option value="Not Started">Not Started</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Ready for UAT">Ready for UAT</option>
+                <option value="UAT Complete">UAT Complete</option>
+                <option value="Ready for Production">Ready for Production</option>
+                <option value="Deployed">Deployed</option>
+                <option value="Failed">Failed</option>
+              </select>
+            </div>
+
+            <div className="form-field">
+              <label>Build Status</label>
+              <select
+                name="build_status"
+                value={formData.build_status}
+                onChange={handleFormChange}
+              >
+                <option value="Not Started">Not Started</option>
+                <option value="Running">Running</option>
+                <option value="Passed">Passed</option>
+                <option value="Failed">Failed</option>
+              </select>
+            </div>
+
+            <div className="form-field">
+              <label>UAT Status</label>
+              <select
+                name="uat_status"
+                value={formData.uat_status}
+                onChange={handleFormChange}
+              >
+                <option value="Not Started">Not Started</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Passed">Passed</option>
+                <option value="Failed">Failed</option>
+              </select>
+            </div>
+
+            <div className="form-field">
+              <label>Deployment Risk</label>
+              <select
+                name="deployment_risk"
+                value={formData.deployment_risk}
+                onChange={handleFormChange}
+              >
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+              </select>
+            </div>
+
+            <div className="form-field">
+              <label>Open Defects</label>
+              <input
+                name="open_defects"
+                type="number"
+                min="0"
+                value={formData.open_defects}
+                onChange={handleFormChange}
+              />
+            </div>
+
+            <div className="form-field">
+              <label>Deployment Date</label>
+              <input
+                name="deployment_date"
+                type="date"
+                value={formData.deployment_date}
+                onChange={handleFormChange}
+                required
+              />
+            </div>
+
+            <label className="checkbox-label">
+              <input
+                name="production_ready"
+                type="checkbox"
+                checked={formData.production_ready}
+                onChange={handleFormChange}
+              />
+              Production Ready
+            </label>
+
+            <div className="form-actions">
+              <button className="primary-button" type="submit">
+                Save Deployment
+              </button>
+
+              <button className="secondary-button" type="button" onClick={handleCancel}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+
       <section className="filter-section">
         <input
           type="text"
@@ -307,10 +573,7 @@ function App() {
           <option value="Production">Production</option>
         </select>
 
-        <select
-          value={riskFilter}
-          onChange={(e) => setRiskFilter(e.target.value)}
-        >
+        <select value={riskFilter} onChange={(e) => setRiskFilter(e.target.value)}>
           <option value="">All Risks</option>
           <option value="Low">Low</option>
           <option value="Medium">Medium</option>
@@ -377,37 +640,63 @@ function App() {
               <th>Risk</th>
               <th>Defects</th>
               <th>Prod Ready</th>
+              <th>Actions</th>
             </tr>
           </thead>
 
           <tbody>
-            {filteredDeployments.map((deployment) => (
-              <tr key={deployment.deployment_id}>
-                <td>{deployment.application_name}</td>
-                <td>{deployment.environment}</td>
-                <td>{deployment.release_owner}</td>
-                <td>
-                  <span
-                    className={`status-badge ${deployment.deployment_status
-                      .toLowerCase()
-                      .replaceAll(" ", "-")}`}
-                  >
-                    {deployment.deployment_status}
-                  </span>
+            {filteredDeployments.length === 0 ? (
+              <tr>
+                <td colSpan="10" className="empty-state">
+                  No deployment records found. Try adjusting your filters.
                 </td>
-                <td>{deployment.build_status}</td>
-                <td>{deployment.uat_status}</td>
-                <td>
-                  <span
-                    className={`risk-badge ${deployment.deployment_risk.toLowerCase()}`}
-                  >
-                    {deployment.deployment_risk}
-                  </span>
-                </td>
-                <td>{deployment.open_defects}</td>
-                <td>{deployment.production_ready ? "Yes" : "No"}</td>
               </tr>
-            ))}
+            ) : (
+              filteredDeployments.map((deployment) => (
+                <tr key={deployment.deployment_id}>
+                  <td>{deployment.application_name}</td>
+                  <td>{deployment.environment}</td>
+                  <td>{deployment.release_owner}</td>
+                  <td>
+                    <span
+                      className={`status-badge ${deployment.deployment_status
+                        .toLowerCase()
+                        .replaceAll(" ", "-")}`}
+                    >
+                      {deployment.deployment_status}
+                    </span>
+                  </td>
+                  <td>{deployment.build_status}</td>
+                  <td>{deployment.uat_status}</td>
+                  <td>
+                    <span
+                      className={`risk-badge ${deployment.deployment_risk.toLowerCase()}`}
+                    >
+                      {deployment.deployment_risk}
+                    </span>
+                  </td>
+                  <td>{deployment.open_defects}</td>
+                  <td>{deployment.production_ready ? "Yes" : "No"}</td>
+                  <td>
+                    <button
+                      className="small-button"
+                      onClick={() => handleEditClick(deployment)}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      className="danger-button"
+                      onClick={() =>
+                        handleDeleteDeployment(deployment.deployment_id)
+                      }
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </section>

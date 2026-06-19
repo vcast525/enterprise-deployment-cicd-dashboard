@@ -28,7 +28,7 @@ def seed_deployment_data():
             "deployment_risk": "Low",
             "open_defects": 2,
             "production_ready": True,
-            "deployment_date": "2026-07-01",
+            "deployment_date": "2026-01-15",
         },
         {
             "application_name": "Mobile Banking",
@@ -40,7 +40,7 @@ def seed_deployment_data():
             "deployment_risk": "Medium",
             "open_defects": 5,
             "production_ready": False,
-            "deployment_date": "2026-07-03",
+            "deployment_date": "2026-01-29",
         },
         {
             "application_name": "Risk Dashboard",
@@ -52,7 +52,7 @@ def seed_deployment_data():
             "deployment_risk": "Low",
             "open_defects": 1,
             "production_ready": True,
-            "deployment_date": "2026-07-05",
+            "deployment_date": "2026-02-05",
         },
         {
             "application_name": "Trade Reporting Platform",
@@ -64,7 +64,7 @@ def seed_deployment_data():
             "deployment_risk": "Medium",
             "open_defects": 3,
             "production_ready": True,
-            "deployment_date": "2026-07-06",
+            "deployment_date": "2026-02-15",
         },
         {
             "application_name": "Identity Access Portal",
@@ -76,7 +76,7 @@ def seed_deployment_data():
             "deployment_risk": "Critical",
             "open_defects": 12,
             "production_ready": False,
-            "deployment_date": "2026-07-08",
+            "deployment_date": "2026-02-26",
         },
         {
             "application_name": "Compliance Monitoring",
@@ -88,7 +88,7 @@ def seed_deployment_data():
             "deployment_risk": "Low",
             "open_defects": 0,
             "production_ready": True,
-            "deployment_date": "2026-07-09",
+            "deployment_date": "2026-03-04",
         },
         {
             "application_name": "Treasury Platform",
@@ -100,7 +100,7 @@ def seed_deployment_data():
             "deployment_risk": "High",
             "open_defects": 8,
             "production_ready": False,
-            "deployment_date": "2026-07-11",
+            "deployment_date": "2026-03-08",
         },
         {
             "application_name": "Data Warehouse",
@@ -112,7 +112,7 @@ def seed_deployment_data():
             "deployment_risk": "Medium",
             "open_defects": 4,
             "production_ready": False,
-            "deployment_date": "2026-07-12",
+            "deployment_date": "2026-03-13",
         },
         {
             "application_name": "Fraud Detection Engine",
@@ -124,7 +124,7 @@ def seed_deployment_data():
             "deployment_risk": "Low",
             "open_defects": 2,
             "production_ready": True,
-            "deployment_date": "2026-07-13",
+            "deployment_date": "2026-03-28",
         },
         {
             "application_name": "Payments Gateway",
@@ -136,7 +136,7 @@ def seed_deployment_data():
             "deployment_risk": "Low",
             "open_defects": 0,
             "production_ready": True,
-            "deployment_date": "2026-07-14",
+            "deployment_date": "2026-04-09",
         },
         {
             "application_name": "Loan Origination System",
@@ -148,7 +148,7 @@ def seed_deployment_data():
             "deployment_risk": "Medium",
             "open_defects": 6,
             "production_ready": False,
-            "deployment_date": "2026-07-15",
+            "deployment_date": "2026-04-18",
         },
         {
             "application_name": "Regulatory Reporting Hub",
@@ -160,7 +160,7 @@ def seed_deployment_data():
             "deployment_risk": "Low",
             "open_defects": 1,
             "production_ready": True,
-            "deployment_date": "2026-07-16",
+            "deployment_date": "2026-05-02",
         },
         {
             "application_name": "Operations Control Center",
@@ -172,7 +172,7 @@ def seed_deployment_data():
             "deployment_risk": "High",
             "open_defects": 9,
             "production_ready": False,
-            "deployment_date": "2026-07-17",
+            "deployment_date": "2026-05-05",
         },
         {
             "application_name": "Client Onboarding",
@@ -184,7 +184,7 @@ def seed_deployment_data():
             "deployment_risk": "Medium",
             "open_defects": 4,
             "production_ready": False,
-            "deployment_date": "2026-07-18",
+            "deployment_date": "2026-05-10",
         },
         {
             "application_name": "Enterprise Notifications",
@@ -196,7 +196,7 @@ def seed_deployment_data():
             "deployment_risk": "Low",
             "open_defects": 0,
             "production_ready": True,
-            "deployment_date": "2026-07-19",
+            "deployment_date": "2026-05-19",
         },
         {
             "application_name": "Case Management",
@@ -208,7 +208,7 @@ def seed_deployment_data():
             "deployment_risk": "Medium",
             "open_defects": 2,
             "production_ready": True,
-            "deployment_date": "2026-07-20",
+            "deployment_date": "2026-05-25",
         },
         {
             "application_name": "Audit Evidence Repository",
@@ -220,7 +220,7 @@ def seed_deployment_data():
             "deployment_risk": "High",
             "open_defects": 7,
             "production_ready": False,
-            "deployment_date": "2026-07-21",
+            "deployment_date": "2026-06-01",
         },
         {
             "application_name": "Service Request Portal",
@@ -232,7 +232,7 @@ def seed_deployment_data():
             "deployment_risk": "Medium",
             "open_defects": 5,
             "production_ready": False,
-            "deployment_date": "2026-07-22",
+            "deployment_date": "2026-06-06",
         },
         {
             "application_name": "Analytics Workspace",
@@ -244,7 +244,7 @@ def seed_deployment_data():
             "deployment_risk": "Low",
             "open_defects": 1,
             "production_ready": True,
-            "deployment_date": "2026-07-23",
+            "deployment_date": "2026-06-10",
         },
         {
             "application_name": "Enterprise Scheduler",
@@ -256,7 +256,7 @@ def seed_deployment_data():
             "deployment_risk": "Low",
             "open_defects": 0,
             "production_ready": True,
-            "deployment_date": "2026-07-24",
+            "deployment_date": "2026-06-15",
         },
     ]
 
