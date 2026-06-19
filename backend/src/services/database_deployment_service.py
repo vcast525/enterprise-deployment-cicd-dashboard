@@ -154,3 +154,95 @@ def get_all_deployments() -> list[Deployment]:
         )
 
     return deployments
+
+def update_deployment_in_database(
+    deployment_id: int,
+    application_name: str,
+    environment: str,
+    release_owner: str,
+    deployment_status: str,
+    build_status: str,
+    uat_status: str,
+    deployment_risk: str,
+    open_defects: int,
+    production_ready: bool,
+    deployment_date: str,
+) -> Deployment | None:
+
+    existing_deployment = get_deployment_by_id(
+        deployment_id
+    )
+
+    if existing_deployment is None:
+        return None
+
+    connection = get_database_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        UPDATE deployments
+        SET
+            application_name = ?,
+            environment = ?,
+            release_owner = ?,
+            deployment_status = ?,
+            build_status = ?,
+            uat_status = ?,
+            deployment_risk = ?,
+            open_defects = ?,
+            production_ready = ?,
+            deployment_date = ?
+        WHERE deployment_id = ?
+        """,
+        (
+            application_name,
+            environment,
+            release_owner,
+            deployment_status,
+            build_status,
+            uat_status,
+            deployment_risk,
+            open_defects,
+            int(production_ready),
+            deployment_date,
+            deployment_id,
+        ),
+    )
+
+    connection.commit()
+    connection.close()
+
+    return get_deployment_by_id(
+        deployment_id
+    )
+
+
+def delete_deployment_from_database(
+    deployment_id: int,
+) -> bool:
+
+    existing_deployment = get_deployment_by_id(
+        deployment_id
+    )
+
+    if existing_deployment is None:
+        return False
+
+    connection = get_database_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        DELETE FROM deployments
+        WHERE deployment_id = ?
+        """,
+        (
+            deployment_id,
+        ),
+    )
+
+    connection.commit()
+    connection.close()
+
+    return True
